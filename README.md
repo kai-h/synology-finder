@@ -24,7 +24,7 @@ This project is not affiliated with Synology. Synology and DiskStation are trade
 
 ## Install
 
-Download `SynologyFinder-1.0-arm64.zip` from the [releases](../../releases) page, unzip it and move the app to Applications. It is signed with a Developer ID and notarised by Apple, so it opens normally.
+Download `SynologyFinder-1.1-arm64.zip` from the [releases](../../releases) page, unzip it and move the app to Applications. It is signed with a Developer ID and notarised by Apple, so it opens normally.
 
 On first launch, click Allow when macOS asks whether the app may find devices on your local network. If you chose Don't Allow, turn Synology Finder on under System Settings > Privacy & Security > Local Network.
 
@@ -59,7 +59,7 @@ Notarising and stapling are done separately with `xcrun notarytool` and `xcrun s
 ## Limitations
 
 - **Only the local subnet can be scanned.** A Synology answers discovery only when the probe comes from its own subnet. Routed networks, including site-to-site VPNs, get no reply even though ping and the DSM web interface work. Private networks reached through a VPN are shown greyed out in the toolbar menu, with a tooltip saying why. To find servers on another network, run the app on a computer on that network.
-- **Only the "Ready" status is mapped.** Other state codes show as "Unknown (n)". They need an unconfigured or migratable NAS to identify.
+- **Only "Ready" and "Not installed" are mapped.** Other state codes show as "Unknown (n)". "Not installed" is inferred from the reply type of one DS925+, because its state code is the same as a ready unit's.
 - **Wake-on-LAN sends the standard magic packet** to the broadcast address, each local interface and the server's subnet. It has been unit tested but not yet seen waking a powered-off NAS. It needs Wake-on-LAN enabled in DSM and, from another network, a router that forwards directed broadcasts.
 - **Other Synology Assistant features** (installing DSM, system recovery, memory test, network setup) are not implemented.
 
