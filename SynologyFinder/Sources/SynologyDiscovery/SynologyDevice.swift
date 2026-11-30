@@ -50,7 +50,18 @@ public struct SynologyDevice: Identifiable, Hashable, Sendable, Codable {
         return true
     }
 
-    public var status: String { !isOnline ? "Offline" : stateCode == 1 ? "Ready" : "Unknown (\(stateCode))" }
+    /// False when the unit answered with the install-mode packet type. Not saved: only discovered
+    /// units can be in this state, and keeping it out of the coding keys keeps old saved data readable.
+    public private(set) var isInstalled = true
+
+    private enum CodingKeys: String, CodingKey {
+        case name, ip, netmask, gateway, dns, ipAssignment, stateCode, mac, dsmVersion, model, serial
+        case httpPort, httpsPort, isOnline, otherInterfaces
+    }
+
+    public var status: String {
+        !isOnline ? "Offline" : !isInstalled ? "Not installed" : stateCode == 1 ? "Ready" : "Unknown (\(stateCode))"
+    }
 
     /// Broadcast address of this server's subnet, the target for waking it from another network.
     public var subnetBroadcast: String? { IPv4.broadcast(ip: ip, netmask: netmask) }
@@ -60,7 +71,8 @@ public struct SynologyDevice: Identifiable, Hashable, Sendable, Codable {
     /// Builds a device from a response datagram; nil if it is not a valid response.
     init?(datagram: Data) {
         guard let f = Packet.parse(datagram),
-              f[Packet.Field.packetType]?.littleEndianInt == UInt64(Packet.typeResponse),
+              let type = f[Packet.Field.packetType]?.littleEndianInt,
+              type == UInt64(Packet.typeResponse) || type == UInt64(Packet.typeNotInstalledResponse),
               let mac = f[Packet.Field.mac]?.stringValue,
               let ip = f[Packet.Field.ip]?.ipv4String
         else { return nil }
@@ -83,7 +95,9 @@ public struct SynologyDevice: Identifiable, Hashable, Sendable, Codable {
         self.dsmVersion = build > 0 ? "\(version)-\(build)" : version
         self.model = string(Packet.Field.model)
         self.serial = string(Packet.Field.serial)
-        self.httpPort = int(Packet.Field.httpPort)
-        self.httpsPort = int(Packet.Field.httpsPort)
+        // A unit without DSM does not report its ports; its install page is on the DSM defaults.
+        self.httpPort = f[Packet.Field.httpPort] == nil ? 5000 : int(Packet.Field.httpPort)
+        self.httpsPort = f[Packet.Field.httpsPort] == nil ? 5001 : int(Packet.Field.httpsPort)
+        self.isInstalled = type == UInt64(Packet.typeResponse)
     }
 }

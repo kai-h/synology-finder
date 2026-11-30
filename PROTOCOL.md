@@ -81,6 +81,16 @@ Verified against the OEM app's window for the same device:
 The full field table (85 entries: id, int/string/array type, flags) lives at
 `_grgfieldAttribs` in the binary; fields not listed here are unidentified.
 
+### Unit with no DSM installed (DS925+, captured 2026-11-30)
+
+The unit answers the same minimal query, but the reply differs:
+
+- Packet type `0x01` is **6**, not 2. A client that only accepts type 2 never sees the unit.
+- No HTTP/HTTPS port fields (`0x75`/`0x76`); the install page is on the DSM defaults, 5000/5001.
+- State `0x48` is still `1`, so "Not installed" is inferred from packet type 6 (one unit seen).
+- DSM version (`0x77`, `0x49`) is the version of the installer it would set up (7.2.2-72723).
+- Extra fields not yet identified: `0x10`, `0xba`, `0x1f`, `0xa3`, `0xa6`, `0xa7`, `0x71`, `0x90`.
+
 ## Other OEM features (not reverse engineered)
 
 - Wake-on-LAN: standard magic packet, hosts stored under `WOL/RegisteredHosts/`.

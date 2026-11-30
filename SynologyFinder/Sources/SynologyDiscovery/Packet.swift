@@ -26,6 +26,8 @@ enum Packet {
 
     static let typeQuery: UInt32 = 1
     static let typeResponse: UInt32 = 2
+    /// Reply from a unit with no DSM installed (seen from a DS925+ in install mode).
+    static let typeNotInstalledResponse: UInt32 = 6
 
     /// Smallest query the NAS answers: protocol version + packet type.
     static func query() -> Data {

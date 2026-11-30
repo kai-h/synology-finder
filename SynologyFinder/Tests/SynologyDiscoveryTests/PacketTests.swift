@@ -28,6 +28,21 @@ private func data(hex: String) -> Data {
     #expect(device.webURL?.absoluteString == "http://10.20.31.9:2000")
 }
 
+/// Reply from a DS925+ with no DSM installed, rebuilt from a capture: packet type 6, no port fields.
+private let ds925NotInstalledReply = "1234567853594e4f110b53796e6f6c6f67794e4153191139303a30393a64303a61633a64653a383312040a141f541004010000001304ffffff00ba04010000001804010000001e040a141fc01f040000000015040101010214040a141f01a30400000000010406000000a40400000201a60478000000480401000000780644533932352b701773796e6f6c6f67795f76313030306e6b5f64733932352bc10344534d710401000000a70403000000b0080000000000000000b80800000000000000009004000000004904131c01007705372e322e32c00d3236393059485251435a513635730a3639594852435a513635"
+
+@Test func decodesReplyFromUnitWithoutDSM() throws {
+    let device = try #require(SynologyDevice(datagram: data(hex: ds925NotInstalledReply)))
+    #expect(device.name == "SynologyNAS")
+    #expect(device.ip == "10.20.31.84")
+    #expect(device.mac == "90:09:D0:AC:DE:83")
+    #expect(device.model == "DS925+")
+    #expect(device.serial == "2690YHRQCZQ65")
+    #expect(device.dsmVersion == "7.2.2-72723")
+    #expect(device.status == "Not installed")
+    #expect(device.webURL?.absoluteString == "http://10.20.31.84:5000")
+}
+
 @Test func rejectsOwnQueryAndGarbage() {
     #expect(SynologyDevice(datagram: Packet.query()) == nil)
     #expect(SynologyDevice(datagram: Data([1, 2, 3])) == nil)
